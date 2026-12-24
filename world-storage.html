@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn to create Java and JavaScript mods for Vintage, the rd-132211 mod loader."><title>World access and storage · Vintage Modding Wiki</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><div class="top"><a class="brand" href="index.html">VINTAGE<span> / WIKI</span></a><nav><a href="getting-started.html">Getting started</a><a href="java-mods.html">Java mods</a><a href="javascript-mods.html">JavaScript mods</a><a href="api-reference.html">API reference</a></nav></div><div class="layout"><aside class="side"><b>Modding guide</b><a href="getting-started.html">1. Getting started</a><a href="java-mods.html">2. Java mods</a><a href="javascript-mods.html">3. JavaScript mods</a><a href="blocks-items.html">4. Blocks & items</a><a href="events-input.html">5. Events & input</a><a href="screens-graphics.html">6. Screens & graphics</a><a href="world-storage.html">7. World & storage</a><a href="permissions.html">8. Permissions</a><a href="api-reference.html">9. API reference</a><a href="troubleshooting.html">Troubleshooting</a><hr style="border-color:var(--line)"><a href="https://github.com/afcreeper/vintage">Vintage source</a><a href="https://github.com/afcreeper/RubyDung-Mod">RubyDung-Mod example</a></aside><main><div class="crumb"><a href="index.html">Home</a> / World access and storage</div><div class="eyebrow">Read game state safely</div><h1>World access and storage</h1>
+<p class="lead">The <code>world</code> capability provides narrow wrappers around the active prototype world and player. The <code>storage</code> capability provides mod-isolated persistent files.</p>
+<h2>Check whether a world exists</h2><pre><code>if (vintage.hasWorld() && vintage.hasPlayer()) {
+    VintageWorldAccess world = vintage.world();
+    VintagePlayerAccess player = vintage.player();
+}</code></pre>
+<h2>World access</h2><p><code>VintageWorldAccess</code> exposes the underlying handle, dimensions, block ID reads/writes, solidity checks, brightness, block-array copy/replace, lighting/listener updates, and prototype save/load calls.</p><pre><code>VintageWorldAccess world = vintage.world();
+
+int blockId = world.getBlockId(x, y, z);
+
+if (blockId == 0) {
+    world.setBlockId(x, y, z, 1);
+}</code></pre><p>Block IDs are numeric prototype tile IDs. The wrapper validates IDs and bounds; out-of-bounds reads return zero and out-of-bounds writes return false. Use the real prototype coordinate conventions and verify behavior in-game.</p>
+<h2>Player access</h2><pre><code>VintagePlayerAccess player = vintage.player();
+
+double x = player.getX();
+double y = player.getY();
+double z = player.getZ();
+
+player.setPosition(x, y, z);
+player.setRotation(player.getYaw(), player.getPitch());</code></pre><p>The player wrapper also exposes previous position, velocity, eye height, on-ground state and velocity setters. The wrapper does not own the game player object; do not retain it across world unloads.</p>
+<h2>Mod-isolated storage</h2><pre><code>VintageStorage storage = vintage.storage();
+
+storage.writeBytes("settings.dat", data);
+byte[] saved = storage.readBytes("settings.dat");
+
+if (storage.exists("settings.dat")) {
+    storage.delete("settings.dat");
+}</code></pre><p>Storage is rooted at the mod's own data directory. <code>resolve(relativePath)</code> rejects absolute paths and path traversal. Per-world storage is available with <code>storage.forWorld(worldId)</code>, under the mod's world-specific save area.</p>
+<div class="note warning"><b>World data versus mod data</b><p>Use VintageStorage for your mod's own files. Do not overwrite the prototype's world files or another mod's data. If your mod changes world blocks, test saving and reloading with the actual target runtime.</p></div><footer>Vintage Modding Wiki · Documentation for the current Vintage API. <a href="https://github.com/afcreeper/vintage">Source repository</a>.</footer></main></div></div></body></html>
