@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn to create Java and JavaScript mods for Vintage, the rd-132211 mod loader."><title>Screens and graphics · Vintage Modding Wiki</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><div class="top"><a class="brand" href="index.html">VINTAGE<span> / WIKI</span></a><nav><a href="getting-started.html">Getting started</a><a href="java-mods.html">Java mods</a><a href="javascript-mods.html">JavaScript mods</a><a href="api-reference.html">API reference</a></nav></div><div class="layout"><aside class="side"><b>Modding guide</b><a href="getting-started.html">1. Getting started</a><a href="java-mods.html">2. Java mods</a><a href="javascript-mods.html">3. JavaScript mods</a><a href="blocks-items.html">4. Blocks & items</a><a href="events-input.html">5. Events & input</a><a href="screens-graphics.html">6. Screens & graphics</a><a href="world-storage.html">7. World & storage</a><a href="permissions.html">8. Permissions</a><a href="api-reference.html">9. API reference</a><a href="troubleshooting.html">Troubleshooting</a><hr style="border-color:var(--line)"><a href="https://github.com/afcreeper/vintage">Vintage source</a><a href="https://github.com/afcreeper/RubyDung-Mod">RubyDung-Mod example</a></aside><main><div class="crumb"><a href="index.html">Home</a> / Screens and graphics</div><div class="eyebrow">Build a mod interface</div><h1>Screens and graphics</h1>
+<p class="lead">Vintage provides a screen manager and a small 2D graphics helper for mod interfaces.</p>
+<h2>Create a screen</h2><pre><code>import vintage.api.VintageGraphics;
+import vintage.api.VintageScreen;
+import vintage.api.VintageScreenManager;
+
+public final class InfoScreen implements VintageScreen {
+    @Override
+    public void render(VintageGraphics g, int mouseX,
+                       int mouseY, float partialTicks) {
+        g.begin2D();
+        try {
+            g.fillRect(30, 30, 240, 120, 0xE0202A3A);
+            g.drawRectOutline(30, 30, 240, 120, 2, 0xFFFFFFFF);
+            g.drawText("Hello, Vintage!", 45, 50, 2, 0xFFFFFFFF);
+        } finally {
+            g.end2D();
+        }
+    }
+
+    @Override
+    public boolean onKey(int keyCode, char typedChar,
+                         boolean down, int modifiers) {
+        return false;
+    }
+
+    @Override
+    public boolean pausesGame() {
+        return true;
+    }
+}</code></pre>
+<h2>Register and open it</h2><pre><code>VintageScreenManager screens = vintage.screens();
+screens.registerScreen("mymod:info", new InfoScreen());
+screens.openScreen("mymod:info");</code></pre><p>Screen IDs are owned by the registering mod. The screen API includes open/close, resize, tick, render, keyboard and mouse callbacks. Screens pause the game by default; override <code>pausesGame()</code> to change that behavior.</p>
+<h2>Graphics methods</h2><ul><li><code>begin2D()</code> / <code>end2D()</code> — save and restore OpenGL state and configure a top-left-origin 2D projection.</li><li><code>fillRect(x, y, width, height, argb)</code></li><li><code>drawRectOutline(x, y, width, height, lineWidth, argb)</code></li><li><code>drawLine(x1, y1, x2, y2, lineWidth, argb)</code></li><li><code>drawText(text, x, y, scale, argb)</code> — built-in 5×7 bitmap font.</li><li><code>measureTextWidth(text, scale)</code></li><li><code>drawTexturedRect(textureId, x, y, width, height, u0, v0, u1, v1)</code></li></ul>
+<div class="note warning"><b>Live rendering caveat</b><p>These helpers use reflective LWJGL 2 calls. Test in a real graphical runtime with an active OpenGL context. Headless unit tests do not prove that a screen renders correctly in-game.</p></div><footer>Vintage Modding Wiki · Documentation for the current Vintage API. <a href="https://github.com/afcreeper/vintage">Source repository</a>.</footer></main></div></div></body></html>
